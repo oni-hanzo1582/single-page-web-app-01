@@ -19,7 +19,7 @@ const notoThai = Noto_Sans_Thai({
 });
 
 export const metadata: Metadata = {
-  title: "Let's Join us", 
+  title: "Let's Join us",
   description: "สมัครสมาชิกและเข้าสู่ระบบ",
 };
 
@@ -37,6 +37,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${notoThai.variable}`}
     >
       <body>{children}</body>
+      {/* <!-- Chatup Widget --> */}
+      <script
+        src="https://widget.chatup.com/widget.js"
+        data-chatup-widget
+        data-widget-id="6b1b7d0962c632b21c4aecee"
+        async
+      ></script>
     </html>
   );
 }

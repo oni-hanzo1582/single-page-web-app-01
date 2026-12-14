@@ -1,0 +1,5 @@
+/* Bootstrap 5 is imported in layout.tsx and handles base styles/reset. */
+body {
+  min-height: 100vh;
+  background-color: var(--bs-tertiary-bg);
+}

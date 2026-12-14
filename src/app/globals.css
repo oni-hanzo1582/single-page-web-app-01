@@ -26,26 +26,58 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Layout */
+/* Layout (mobile-first) */
 .auth-shell {
   min-height: 100vh;
+  min-height: 100svh; /* excludes mobile browser toolbars */
   display: flex;
-  align-items: center;
   justify-content: center;
-  padding: 3rem 1rem;
+  align-items: flex-start;
+  padding: max(2rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right))
+    max(2rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
 }
 
+/* Phones: no card chrome — the form sits directly on the page. */
 .auth-card {
   width: 100%;
-  max-width: 400px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  padding: 2.75rem 2.25rem;
+  max-width: 440px;
+  background: transparent;
+  border: 0;
+  padding: 0;
 }
 
-@media (max-width: 420px) {
+/* ≥ 576px (large phones landscape, tablets, desktop): bordered card. */
+@media (min-width: 576px) {
+  .auth-shell {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
   .auth-card {
-    padding: 2rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 2.75rem 2.25rem;
+  }
+}
+
+/* Center vertically only when the screen is tall enough for the whole form. */
+@media (min-height: 700px) {
+  .auth-shell {
+    align-items: center;
+  }
+}
+
+@media (min-width: 576px) and (min-height: 600px) {
+  .auth-shell {
+    align-items: center;
+  }
+}
+
+/* Large screens: a touch more breathing room. */
+@media (min-width: 1200px) {
+  .auth-card {
+    max-width: 460px;
+    padding: 3.25rem 2.75rem;
   }
 }
 
@@ -240,6 +272,65 @@ body {
   margin: 0;
   text-align: right;
   overflow-wrap: anywhere;
+}
+
+/* Very narrow phones: stack label above value so long emails fit. */
+@media (max-width: 359.98px) {
+  .profile-row {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .profile-row dd {
+    text-align: left;
+  }
+
+  .auth-title {
+    font-size: 1.4rem;
+  }
+}
+
+/* Touch devices: larger tap targets, and no "sticky" hover colours. */
+@media (pointer: coarse) {
+  .tab {
+    min-height: 44px;
+    padding-top: 0.75rem;
+  }
+
+  .btn-ink,
+  .btn-line {
+    min-height: 48px;
+  }
+
+  .form-control {
+    min-height: 44px;
+  }
+}
+
+@media (hover: none) {
+  .btn-ink:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .btn-line:hover {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .tab:hover {
+    color: var(--muted);
+  }
+
+  .tab.active:hover {
+    color: var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }
 
 .text-brand {

@@ -78,7 +78,7 @@ export default function RegisterForm() {
           />
         </div>
 
-        <div className="mb-4">
+        <div className="mb-5">
           <label htmlFor="reg-password" className="form-label">
             Password
           </label>
@@ -96,7 +96,7 @@ export default function RegisterForm() {
           <div className="form-text">อย่างน้อย 6 ตัวอักษร</div>
         </div>
 
-        <button type="submit" className="btn btn-primary w-100" disabled={loading}>
+        <button type="submit" className="btn btn-ink" disabled={loading}>
           {loading && (
             <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />
           )}

@@ -1,5 +1,247 @@
-/* Bootstrap 5 is imported in layout.tsx and handles base styles/reset. */
+/* Minimal theme — brown / white / black, layered over Bootstrap 5. */
+:root {
+  --ink: #1a1714;
+  --paper: #faf8f5;
+  --surface: #ffffff;
+  --brand: #6b4f3a;
+  --brand-soft: #f3ede6;
+  --line: #e6dfd6;
+  --muted: #8c8279;
+  --danger: #8b2e1f;
+  --danger-soft: #f8ece9;
+
+  --bs-body-bg: var(--paper);
+  --bs-body-color: var(--ink);
+  --bs-body-font-family: var(--font-geist-sans), var(--font-thai), system-ui, sans-serif;
+  --bs-border-color: var(--line);
+  --bs-secondary-color: var(--muted);
+  --bs-link-color-rgb: 107, 79, 58;
+  --bs-border-radius: 0;
+}
+
 body {
   min-height: 100vh;
-  background-color: var(--bs-tertiary-bg);
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Layout */
+.auth-shell {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1rem;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 2.75rem 2.25rem;
+}
+
+@media (max-width: 420px) {
+  .auth-card {
+    padding: 2rem 1.25rem;
+  }
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--brand);
+  margin-bottom: 1.75rem;
+}
+
+.brand-mark::before {
+  content: "";
+  width: 1.25rem;
+  height: 1px;
+  background: var(--brand);
+}
+
+.auth-title {
+  font-size: 1.6rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin-bottom: 2rem;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 1.75rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 2.25rem;
+}
+
+.tab {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab.active {
+  color: var(--ink);
+  border-bottom-color: var(--brand);
+}
+
+/* Form fields: underline only */
+.form-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.15rem;
+}
+
+.form-control {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  padding: 0.55rem 0;
+  color: var(--ink);
+  transition: border-color 0.15s;
+}
+
+.form-control:focus {
+  background: transparent;
+  border-color: var(--ink);
+  box-shadow: none;
+  color: var(--ink);
+}
+
+.form-text {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* Buttons */
+.btn-ink,
+.btn-line {
+  width: 100%;
+  border-radius: 0;
+  padding: 0.8rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.btn-ink {
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  color: #fff;
+}
+
+.btn-ink:hover,
+.btn-ink:focus-visible {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.btn-ink:disabled {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  opacity: 0.6;
+}
+
+.btn-line {
+  background: transparent;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+}
+
+.btn-line:hover,
+.btn-line:focus-visible {
+  background: var(--ink);
+  color: #fff;
+}
+
+.btn-ink:focus-visible,
+.btn-line:focus-visible,
+.tab:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* Alerts: flat with a left rule */
+.alert {
+  border: 0;
+  border-left: 2px solid;
+  border-radius: 0;
+  padding: 0.75rem 2.5rem 0.75rem 1rem;
+  font-size: 0.875rem;
+}
+
+.alert-success,
+.alert-info {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--ink);
+}
+
+.alert-danger {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.alert .btn-close {
+  padding: 0.95rem 1rem;
+  font-size: 0.6rem;
+}
+
+/* Profile */
+.profile-list {
+  margin: 0 0 2.25rem;
+}
+
+.profile-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.profile-row:first-child {
+  border-top: 1px solid var(--line);
+}
+
+.profile-row dt {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.profile-row dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.text-brand {
+  color: var(--brand);
 }

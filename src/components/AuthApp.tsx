@@ -40,89 +40,81 @@ export default function AuthApp() {
     }
   };
 
-
   return (
-    <main className="container py-5">
-      <div className="row justify-content-center">
-        <div className="col-12 col-sm-10 col-md-7 col-lg-5">
-          <div className="card shadow-sm">
-            {checking ? (
-              <div className="card-body p-5 text-center">
-                <div className="spinner-border text-primary" role="status">
-                  <span className="visually-hidden">กำลังโหลด...</span>
-                </div>
-              </div>
-            ) : user ? (
-              <div className="card-body p-4">
-                <div className="alert alert-success" role="alert">
-                  เข้าสู่ระบบสำเร็จ
-                </div>
-                <h1 className="h4 mb-3">สวัสดี, {user.username} 👋</h1>
-                <ul className="list-group mb-4">
-                  <li className="list-group-item d-flex justify-content-between">
-                    <span className="text-body-secondary">Username</span>
-                    <span>{user.username}</span>
-                  </li>
-                  <li className="list-group-item d-flex justify-content-between">
-                    <span className="text-body-secondary">Email</span>
-                    <span>{user.email}</span>
-                  </li>
-                  <li className="list-group-item d-flex justify-content-between">
-                    <span className="text-body-secondary">สมัครเมื่อ</span>
-                    <span>{new Date(user.createdAt).toLocaleString("th-TH")}</span>
-                  </li>
-                </ul>
-                <button
-                  type="button"
-                  className="btn btn-outline-danger w-100"
-                  onClick={handleLogout}
-                  disabled={loggingOut}
-                >
-                  {loggingOut ? "กำลังออกจากระบบ..." : "ออกจากระบบ"}
-                </button>
-              </div>
-            ) : (
-              <>
-                <div className="card-header bg-body">
-                  <ul className="nav nav-tabs card-header-tabs">
-                    <li className="nav-item">
-                      <button
-                        type="button"
-                        className={`nav-link ${tab === "login" ? "active" : ""}`}
-                        onClick={() => setTab("login")}
-                      >
-                        เข้าสู่ระบบ
-                      </button>
-                    </li>
-                    <li className="nav-item">
-                      <button
-                        type="button"
-                        className={`nav-link ${tab === "register" ? "active" : ""}`}
-                        onClick={() => {
-                          setTab("register");
-                          setLogoutMessage("");
-                        }}
-                      >
-                        สมัครสมาชิก
-                      </button>
-                    </li>
-                  </ul>
-                </div>
-                <div className="card-body p-4">
-                  <h1 className="h3 mb-4 text-center">
-                    {tab === "login" ? "เข้าสู่ระบบ" : "สมัครสมาชิก"}
-                  </h1>
-                  {tab === "login" && logoutMessage && (
-                    <div className="alert alert-info" role="alert">
-                      {logoutMessage}
-                    </div>
-                  )}
-                  {tab === "login" ? <LoginForm onLogin={handleLogin} /> : <RegisterForm />}
-                </div>
-              </>
-            )}
+    <main className="auth-shell">
+      <div className="auth-card">
+        <div className="brand-mark">Let{"'"}s Join us</div>
+
+        {checking ? (
+          <div className="text-center py-5">
+            <div className="spinner-border spinner-border-sm text-brand" role="status">
+              <span className="visually-hidden">กำลังโหลด...</span>
+            </div>
           </div>
-        </div>
+        ) : user ? (
+          <>
+            <h1 className="auth-title">สวัสดี, {user.username}</h1>
+            <dl className="profile-list">
+              <div className="profile-row">
+                <dt>Username</dt>
+                <dd>{user.username}</dd>
+              </div>
+              <div className="profile-row">
+                <dt>Email</dt>
+                <dd>{user.email}</dd>
+              </div>
+              <div className="profile-row">
+                <dt>สมัครเมื่อ</dt>
+                <dd>{new Date(user.createdAt).toLocaleDateString("th-TH", { dateStyle: "long" })}</dd>
+              </div>
+            </dl>
+            <button
+              type="button"
+              className="btn btn-line"
+              onClick={handleLogout}
+              disabled={loggingOut}
+            >
+              {loggingOut ? "กำลังออกจากระบบ..." : "ออกจากระบบ"}
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="tabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "login"}
+                className={`tab ${tab === "login" ? "active" : ""}`}
+                onClick={() => setTab("login")}
+              >
+                เข้าสู่ระบบ
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "register"}
+                className={`tab ${tab === "register" ? "active" : ""}`}
+                onClick={() => {
+                  setTab("register");
+                  setLogoutMessage("");
+                }}
+              >
+                สมัครสมาชิก
+              </button>
+            </div>
+
+            <h1 className="auth-title">
+              {tab === "login" ? "ยินดีต้อนรับกลับ" : "สร้างบัญชีใหม่"}
+            </h1>
+
+            {tab === "login" && logoutMessage && (
+              <div className="alert alert-info" role="alert">
+                {logoutMessage}
+              </div>
+            )}
+            {tab === "login" ? <LoginForm onLogin={handleLogin} /> : <RegisterForm />}
+          </>
+        )}
       </div>
     </main>
   );

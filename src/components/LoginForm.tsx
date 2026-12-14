@@ -63,7 +63,7 @@ export default function LoginForm({ onLogin }: { onLogin: (user: PublicUser) => 
           />
         </div>
 
-        <div className="mb-4">
+        <div className="mb-5">
           <label htmlFor="login-password" className="form-label">
             Password
           </label>
@@ -79,7 +79,7 @@ export default function LoginForm({ onLogin }: { onLogin: (user: PublicUser) => 
           />
         </div>
 
-        <button type="submit" className="btn btn-success w-100" disabled={loading}>
+        <button type="submit" className="btn btn-ink" disabled={loading}>
           {loading && (
             <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />
           )}

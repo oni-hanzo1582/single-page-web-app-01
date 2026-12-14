@@ -1,59 +1,158 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# single-page-web-app-01
 
-## Getting Started
+A single-page web app for practicing requests and responses (`req` / `res`) between a Next.js frontend and its API routes — with a working **register / login** system backed by MongoDB.
 
-First, run the development server:
+## Features
+
+- **Register** — username, email and password, with validation and duplicate checks
+- **Login** — sign in with either username or email
+- **Session** — stays logged in for 7 days via a signed, `httpOnly` cookie
+- **Logout**
+- **Minimal UI** — brown / white / black theme on Bootstrap 5
+- **Responsive** — phones (incl. notched iPhones), tablets and desktop
+- All user-facing messages are in Thai
+
+## Tech stack
+
+| Layer    | Tech                                                    |
+| -------- | ------------------------------------------------------- |
+| Frontend | Next.js 16 (App Router), React 19, TypeScript           |
+| Styling  | Bootstrap 5 + custom theme (`src/app/globals.css`)      |
+| Database | MongoDB Atlas via Mongoose                              |
+| Auth     | bcryptjs (password hashing), HMAC-signed session cookie |
+
+## Getting started
+
+**Requirements:** Node.js 20.9+ and a MongoDB database (e.g. a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster).
+
+```bash
+git clone https://github.com/oni-hanzo1582/single-page-web-app-01.git
+cd single-page-web-app-01
+npm install
+```
+
+Create a `.env.local` file in the project root:
+
+```bash
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/<database>
+SESSION_SECRET=<random string, at least 32 characters>
+```
+
+Generate a session secret with:
+
+```bash
+openssl rand -hex 32
+```
+
+Then start the dev server and open [http://localhost:3000](http://localhost:3000):
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+> `.env.local` is gitignored — never commit it. When deploying (e.g. Vercel), set `MONGODB_URI` and `SESSION_SECRET` in the host's environment variables.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Name             | Required | Description                                                  |
+| ---------------- | -------- | ------------------------------------------------------------ |
+| `MONGODB_URI`    | Yes      | MongoDB connection string                                    |
+| `SESSION_SECRET` | Yes      | Secret used to sign session cookies. Changing it logs everyone out. |
 
-## Learn More
+## API
 
-To learn more about Next.js, take a look at the following resources:
+All endpoints accept and return JSON. Error responses have the shape `{ "message": "..." }`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Method | Endpoint        | Description                     | Success |
+| ------ | --------------- | ------------------------------- | ------- |
+| POST   | `/api/register` | Create an account               | `201`   |
+| POST   | `/api/login`    | Log in and set session cookie   | `200`   |
+| POST   | `/api/logout`   | Clear session cookie            | `200`   |
+| GET    | `/api/me`       | Get the logged-in user          | `200`   |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### `POST /api/register`
 
-## Deploy on Vercel
+```json
+{ "username": "somchai", "email": "somchai@example.com", "password": "secret123" }
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- All fields required; email must be valid; password at least 6 characters → otherwise `400`
+- Username or email already taken → `400`
+- Success → `201`:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-# single-page-web-app-01
-- web app for test req, res 
-- single page
+```json
+{
+  "message": "สมัครสมาชิกสำเร็จ",
+  "user": { "id": "…", "username": "somchai", "email": "somchai@example.com", "createdAt": "…" }
+}
+```
 
-# Project descriiption.
+### `POST /api/login`
 
-Stack
-- bootstrab
-- Next.ts
+```json
+{ "identifier": "somchai", "password": "secret123" }
+```
 
-Database
-- MongoDB Atlas 
+- `identifier` can be a username **or** an email
+- Missing fields → `400`; wrong username/email or password → `401` (same message for both, so it doesn't reveal which accounts exist)
+- Success → `200` with `{ message, user }` and a `session` cookie
 
-feat auth
-- login
-- register
+### `GET /api/me`
 
+Returns `{ user }` for the current session, or `401` if not logged in.
 
+> Passwords are hashed with bcrypt and are never included in any response.
 
+### Try it with curl
 
+```bash
+curl -X POST http://localhost:3000/api/register \
+  -H "Content-Type: application/json" \
+  -d '{"username":"somchai","email":"somchai@example.com","password":"secret123"}'
 
+curl -c cookies.txt -X POST http://localhost:3000/api/login \
+  -H "Content-Type: application/json" \
+  -d '{"identifier":"somchai","password":"secret123"}'
 
+curl -b cookies.txt http://localhost:3000/api/me
+```
 
+## Project structure
+
+```
+src/
+├── app/
+│   ├── api/
+│   │   ├── register/route.ts   # POST: create account
+│   │   ├── login/route.ts      # POST: log in, set session cookie
+│   │   ├── logout/route.ts     # POST: clear session cookie
+│   │   └── me/route.ts         # GET: current user
+│   ├── layout.tsx              # fonts, Bootstrap, viewport
+│   ├── page.tsx                # the single page (renders AuthApp)
+│   └── globals.css             # theme + responsive styles
+├── components/
+│   ├── AuthApp.tsx             # login/register tabs + profile view
+│   ├── LoginForm.tsx
+│   ├── RegisterForm.tsx
+│   └── FormAlert.tsx
+├── lib/
+│   ├── mongodb.ts              # cached Mongoose connection
+│   └── session.ts              # sign/verify session cookie
+├── models/
+│   └── User.ts                 # User schema
+└── types/
+    └── user.ts
+```
+
+## Scripts
+
+| Command         | Description                  |
+| --------------- | ---------------------------- |
+| `npm run dev`   | Start the dev server         |
+| `npm run build` | Build for production         |
+| `npm run start` | Run the production build     |
+| `npm run lint`  | Run ESLint                   |
+
+## Notes
+
+- `next.config.ts` enables `cacheComponents`. The `/` page sets `export const instant = false` to skip instant-navigation validation, because the auth UI is fully client-side.

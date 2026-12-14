@@ -7,15 +7,19 @@ import type { PublicUser } from "@/types/user";
 
 type Tab = "login" | "register";
 
+// True only in the GitHub Pages static build, which has no API server.
+const STATIC_DEMO = process.env.NEXT_PUBLIC_STATIC_DEMO === "true";
+
 export default function AuthApp() {
   const [user, setUser] = useState<PublicUser | null>(null);
-  const [checking, setChecking] = useState(true);
+  const [checking, setChecking] = useState(!STATIC_DEMO);
   const [tab, setTab] = useState<Tab>("login");
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutMessage, setLogoutMessage] = useState("");
 
   // Restore the session (if any) when the page loads.
   useEffect(() => {
+    if (STATIC_DEMO) return;
     fetch("/api/me")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => setUser(data?.user ?? null))
@@ -44,6 +48,12 @@ export default function AuthApp() {
     <main className="auth-shell">
       <div className="auth-card">
         <div className="brand-mark">Let{"'"}s Join us</div>
+
+        {STATIC_DEMO && (
+          <div className="alert alert-info" role="note">
+            เวอร์ชันนี้เป็นเว็บ static บน GitHub Pages จึงยังสมัครสมาชิกและเข้าสู่ระบบไม่ได้
+          </div>
+        )}
 
         {checking ? (
           <div className="text-center py-5">

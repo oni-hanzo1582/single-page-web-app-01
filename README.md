@@ -6,7 +6,7 @@ A single-page web app for practicing requests and responses (`req` / `res`) betw
 
 - **Register** — username, email and password, with validation and duplicate checks
 - **Login** — sign in with either username or email
-- **Session** — stays logged in for 7 days via a signed, `httpOnly` cookie
+- **Session** — signed, `httpOnly` cookie, renewed on every visit; expires after 7 days of inactivity
 - **Logout**
 - **Minimal UI** — brown / white / black theme on Bootstrap 5
 - **Responsive** — phones (incl. notched iPhones), tablets and desktop
@@ -99,7 +99,7 @@ All endpoints accept and return JSON. Error responses have the shape `{ "message
 
 ### `GET /api/me`
 
-Returns `{ user }` for the current session, or `401` if not logged in.
+Always returns `200`: `{ user }` for the current session, or `{ "user": null }` if not logged in. Each successful call also renews the session for another 7 days, so active users stay logged in.
 
 > Passwords are hashed with bcrypt and are never included in any response.
 

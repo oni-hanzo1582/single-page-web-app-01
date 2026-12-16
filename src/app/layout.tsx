@@ -30,20 +30,30 @@ export const viewport: Viewport = {
   themeColor: "#faf8f5", // mobile browser toolbar colour
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="th"
       className={`${geistSans.variable} ${geistMono.variable} ${notoThai.variable}`}
     >
-      <body>{children}</body>
-      {/* <!-- Chatup Widget --> */}
-      <script
-        src="https://widget.chatup.com/widget.js"
-        data-chatup-widget
-        data-widget-id="6b1b7d0962c632b21c4aecee"
-        async
-      ></script>
+      <body>
+        {children}
+        {/* <!-- Chatup Widget widget-01 --> */}
+        <script
+          defer
+          src="https://yindee-widget.xenosoftthailand.com/chat-widget.js"
+          data-chatup-widget
+          data-widget-id="6b1b7d0962c632b21c4aecee"
+        ></script>
+
+        {/* <!-- Chatup Widget widget-02 (Mai) --> */}
+        <script
+          defer
+          src="https://yindee-widget.xenosoftthailand.com/chat-widget.js"
+          data-chatup-widget
+          data-widget-id="6b1b74a762c632b21c4ae966"
+        ></script>
+      </body>
     </html>
   );
 }

@@ -9,7 +9,7 @@ import User from "@/models/User";
  *
  * POST /api/widget
  * Headers: Content-Type: application/json
- *          X-Chatup-Secret: <shared_secret>   (must equal CHATUP_SHARED_SECRET)
+ *          X-Chatup-Secret: <shared_secret>   (must match one of CHATUP_SHARED_SECRET, comma-separated)
  * Body:    { "token": "<user_token>" }        (the user's session token)
  *
  * 200 { valid: true,  user: { id, username, email, createdAt } }
@@ -29,16 +29,31 @@ function fail(status: number, message: string) {
   return Response.json({ valid: false, message }, { status });
 }
 
+/**
+ * CHATUP_SHARED_SECRET may hold several secrets separated by commas
+ * (e.g. one per widget, or old + new during a rotation). Any one matches.
+ */
+function getSharedSecrets(): string[] {
+  return (process.env.CHATUP_SHARED_SECRET ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 export async function POST(request: Request) {
-  const sharedSecret = process.env.CHATUP_SHARED_SECRET;
-  if (!sharedSecret) {
+  const sharedSecrets = getSharedSecrets();
+  if (sharedSecrets.length === 0) {
     console.error("/api/widget: CHATUP_SHARED_SECRET is not set");
     return fail(500, "เซิร์ฟเวอร์ยังไม่ได้ตั้งค่า CHATUP_SHARED_SECRET");
   }
 
   // 1) Authenticate the caller before reading anything else.
-  const providedSecret = request.headers.get("x-chatup-secret");
-  if (!providedSecret || !safeEqual(providedSecret, sharedSecret)) {
+  //    Compare against every secret (no early exit) to keep timing constant.
+  const providedSecret = request.headers.get("x-chatup-secret")?.trim();
+  const matched =
+    !!providedSecret &&
+    sharedSecrets.reduce((ok, s) => safeEqual(providedSecret, s) || ok, false);
+  if (!matched) {
     return fail(401, "X-Chatup-Secret ไม่ถูกต้อง");
   }
 
@@ -54,6 +69,7 @@ export async function POST(request: Request) {
   } catch {
     return fail(400, "รูปแบบ JSON ไม่ถูกต้อง");
   }
+  console.log("/api/widget body:===================", body);
 
   const { token } = (body ?? {}) as Record<string, unknown>;
   if (typeof token !== "string" || !token.trim()) {
@@ -67,6 +83,7 @@ export async function POST(request: Request) {
   }
 
   // 4) Confirm the user still exists and return their public profile.
+
   try {
     await connectDB();
     const user = await User.findById(session.userId).select("-password").lean();
@@ -76,12 +93,22 @@ export async function POST(request: Request) {
 
     return Response.json({
       valid: true,
-      user: {
-        id: user._id.toString(),
-        username: user.username,
-        email: user.email,
-        createdAt: user.createdAt,
-      },
+      // user: {
+      //   id: user._id.toString(),
+      //   username: user.username,
+      //   email: user.email,
+      //   createdAt: user.createdAt,
+      // },
+      // data: {
+      //   id: user._id.toString(),
+      //   username: user.username,
+      //   email: user.email,
+      //   createdAt: user.createdAt,
+      // },
+      id: user._id.toString(),
+      username: user.username,
+      email: user.email,
+      createdAt: user.createdAt,
     });
   } catch (error) {
     console.error("/api/widget error:", error);
